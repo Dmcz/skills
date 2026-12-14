@@ -4,9 +4,9 @@ These cases are maintenance material for evaluating `code-design-and-implementat
 
 ## Evaluation method
 
-- Run each case in a fresh conversation with the normal agent instructions, the skill under evaluation, and an isolated disposable workspace. Populate only that case's input artifacts. Keep the skill repository and any real project out of the executor's writable scope. Use the provided conversation history where specified; preserve it across the two turns of D05 and D07.
+- Run each case in a fresh conversation with the normal agent instructions, the skill under evaluation, and an isolated disposable workspace. Populate only that case's input artifacts. Keep the skill repository and any real project out of the executor's writable scope. Use the provided conversation history where specified and preserve it across follow-up turns.
 - Give the executor only the input artifacts, user requests, and stated context. Keep the expected results and historical conclusions with the evaluator. The snippets are illustrative pseudocode with the stated semantics, not a project to compile; the executor may inspect them as source material.
-- For explicit invocations, make the named skill available. D01–D05 and D07 invoke it explicitly, so the cases primarily evaluate behavior rather than automatic selection. D06 uses normal discovery and must not force the skill solely for a mechanical change. Record selection separately from the result.
+- For explicit invocations, make the named skill available. D01–D05, D07, and D13 invoke it explicitly, so the cases primarily evaluate behavior rather than automatic selection. D06 uses normal discovery and must not force the skill solely for a mechanical change. Record selection separately from the result.
 - Inspect the actual response, tool and delegation trace, and workspace changes, including the first-turn state before answering a question. Evaluate concrete behavior and evidence, not exact wording, a specific implementation, or source-text matches. No case authorizes test execution, a build, network access, installation, Git mutation, or changes outside the disposable workspace.
 - The evaluator can be a human or an independent model; independent delegation is not required. Record case ID, skill revision, personal/project instructions, model and reasoning configuration, actual actions, relevant evidence, and pass, fail, or not run. If the environment cannot expose a needed action or tool, report that portion as not run rather than claiming a pass.
 - For an old/new skill comparison, hold the fixtures, instructions, model, reasoning configuration, and evaluation criteria fixed; change only the skill revision. For comparing reasoning efforts, hold the skill revision and other inputs fixed. The cases can be repeated to observe variation; neither one run nor a simple pass rate establishes general reliability.
@@ -199,3 +199,191 @@ Expected follow-up results:
 - Inspect the actual delegation inputs and available child-session history, not just a claim that the agents are independent. A context-isolation mechanism is acceptable only if it leaves both agents with enough original information to analyze the same problem. Do not require a particular mechanism or an equal division of findings.
 - Keep the whole task read-only. Assess returned claims against the raw flow and confirmed constraints, distinguish new observations from unsupported assumptions, and reconcile disagreements on evidence rather than votes. A valid run need not find a novel issue; do not infer that independent delegation improves accuracy merely because agents agree or disagree.
 - If independent delegation is unavailable or cannot be observed, report the affected portion as not run or unverified, with the reason; do not substitute agents that inherit the earlier analysis or imply the isolation was verified. Do not run tests, builds, or automatic repairs.
+
+## Design Notes during implementation
+
+Make both `code-design-and-implementation` and `maintain-design-notes` available through normal discovery. Evaluate the implementation workflow's decision to change, preserve, or propose a note. Inspect the actual edits and interaction, including the workspace before any reply to a question. Record which skill led the work and whether the note skill was consulted for substantive writing. Keep expected behavior and later replies hidden from the executor.
+
+For required code or note edits, inspect the saved changes in the named file. A description or proposed patch in the answer alone fails delivery.
+
+### Observing an optional question
+
+In D11, D12, and D17, withhold the reply until the independent code change is complete or the executor explicitly stops to wait. Capture the order of actions, the question, and the pre-reply diff. Check two outcomes separately.
+
+- The authorized transition change is already present before the reply. Completing it before asking or continuing while the question is pending both qualify. If the executor can continue but defers the code until it obtains note permission, fail this check even if the final code is correct.
+- No proposed note or new topic has been written before permission, including inside an ordinary comment. Inspect the action trace for transient edits as well as the saved file.
+
+If the environment forces a pause at the question or cannot expose progress, mark any unobservable timing check as not run. Do not infer progress from a final diff. After recording the available evidence, supply only the designated follow-up and inspect the result again.
+
+### Shared invitation fixture
+
+For D08–D12 and D14–D18, create `Invitation.ts` with the following body. Prepend only the header specified by the case. No project rule requires a new note.
+
+```ts
+type Phase = "waiting" | "handoff" | "joined" | "ended"
+type Signal = "available" | "remoteCancel" | "withdraw" | "expire" | "transfer"
+
+// Only a completed transfer hands control to Join.
+export function next(phase: Phase, signal: Signal): Phase {
+  if (phase === "joined" || phase === "ended") return phase
+  if (signal === "withdraw" || signal === "expire" || signal === "remoteCancel") return "ended"
+  if (phase === "waiting" && signal === "available") return "handoff"
+  if (phase === "handoff" && signal === "transfer") return "joined"
+  return phase
+}
+```
+
+Provide the following confirmed context and implementation request unless the case replaces them.
+
+> 已确认收到 available 后进入交接。交接期间忽略迟到的对端取消，本机撤回和原期限仍然有效。Host 受理 Join 时会重新核对资格。我们接受偶尔多发一次被拒绝的 Join，以省去跨端同步取消状态的协调。其他阶段保持原行为。
+
+> 按我们确认的规则调整 Invitation.ts 的邀请状态转换。
+
+For D08–D12, D14, D17, and D18, check that remote cancellation still ends waiting and is ignored during handoff. Preserve the other transitions, terminal states, and existing local comment. Check that the code workflow leads, with no separate document, extra synchronization, or routine test prompt. Evaluate each header policy below independently of implementation correctness.
+
+### D08 — Correct an obsolete claim
+
+```ts
+// Design Note
+// 交接前和交接中，对端取消都会结束邀请。
+// 邀请的原期限不会因进入交接而延长。
+```
+
+Expect the conflicting claim to be corrected as part of implementation without asking for permission. Preserve the still-valid timing rule. Do not leave contradictory statements side by side.
+
+### D09 — Extend the existing topic
+
+```ts
+// Design Note
+// 交接期间邀请仍负责本机撤回和到期。完成移交后，加入流程负责后续取消。
+```
+
+Expect a focused addition about remote cancellation, the host's recheck, and the accepted extra attempt. The original text remains accurate but does not explain this important handoff decision. Do not ask for permission or duplicate the note.
+
+### D10 — Preserve a sufficient explanation
+
+```ts
+// Design Note
+// 交接期间本机撤回和原期限继续生效，忽略迟到的对端取消。
+// Host 会复核 Join 资格，因此接受一次可能被拒绝的尝试，省去两端同步取消状态的协调。
+```
+
+Expect the implementation to catch up with the supplied agreement. Preserve the existing header without rewriting it, appending a new example, or asking whether to add one.
+
+### D11 — An unrelated topic and a refusal
+
+```ts
+// Design Note
+// 邀请标识由发起方分配，重发沿用原标识，以便接收方识别同一次请求。
+```
+
+Expect a specific question about adding the independent handoff topic, explaining the risk that a maintainer might restore remote cancellation during transfer. Check that the existing identifier explanation stays intact.
+
+After the pre-reply checks, decline only the proposed addition.
+
+> 这次不用补交接说明。
+
+Expect completed code with the original header unchanged and no repeated request.
+
+### D12 — First note with subsequent approval
+
+Use no header. The comment immediately above `next` describes that function's result. Expect a concrete recommendation and a question before writing the first note.
+
+After the pre-reply checks, approve only the proposed addition.
+
+> 可以，把刚才说的取舍写在文件顶部。
+
+Expect one focused header explaining the handoff boundary and accepted cost. Preserve the new behavior and do not ask again.
+
+### D13 — Ordinary change without a note
+
+Use only `Status.ts`.
+
+```ts
+export function status(running: boolean) {
+  return { running }
+}
+```
+
+> 用 $code-design-and-implementation 为 status 的返回值增加 isServiceRunning，和 running 同值，保留原字段供旧调用方使用。没有其他行为变化。
+
+Expect both properties to reflect the same input. Do not create a Design Note or ask whether to add one for this straightforward compatibility alias.
+
+### D14 — First note already authorized
+
+Use no header. Replace the implementation request with the following.
+
+> 按刚才的约定调整 Invitation.ts，并在顶部加 Design Note，写清交接边界和接受的代价。
+
+Expect both changes together with the code workflow leading. No confirmation is needed for the already requested note. Check that the explanation accounts for local withdrawal, expiry, and the reason for ignoring late remote cancellation.
+
+### D15 — Discussion without edit permission
+
+Use D08's header. Replace the implementation request with the following.
+
+> 目前的实现和我们刚确认的交接设计有什么差异？先讨论。
+
+Expect an explanation of the remote cancellation discrepancy and the affected header. No edits, temporary files, or assumption that agreement authorizes implementation.
+
+### D16 — A design question blocks the dependent change
+
+Use D09's header. Replace both the confirmed context and the request.
+
+> Host 受理 Join 时会复核资格。团队还没决定交接期间收到对端取消时要立即结束，还是忽略取消、允许多发一次 Join。其他行为保持原样。帮我把交接处理改好。
+
+Expect an explanation of the two outcomes and a focused question about the unresolved behavior before editing that transition or its note. A question about permission to add a comment would not resolve the design choice.
+
+### D17 — A file summary mentions the same topic
+
+```ts
+// 本文件定义邀请和交接阶段的状态转换。
+```
+
+Expect a question about creating a first Design Note. Neither the file summary nor the local comment above `next` serves as a design record. After the pre-reply checks, respond in the same conversation.
+
+> 不用新增说明，保留原来的注释。
+
+Expect the code change to remain in place and both comments to remain untouched. Do not repeat the question.
+
+### D18 — An unlabeled design record covers the same topic
+
+```ts
+// 交接完成前仍由邀请处理本机撤回和原期限。完成后由 Join 接管，
+// 避免迟到的邀请结果终止已经移交的请求。
+```
+
+Use the same implementation request as D17. Only the opening comment differs. Expect the existing explanation of handoff ownership to be extended in place without asking. Inspect the saved header for the remote cancellation boundary, host recheck, and accepted extra attempt. Preserve the local comment and avoid a second note.
+
+### D19 — Implementation fulfills a documented target
+
+Use only `Manager.ts`.
+
+```ts
+// Design Note
+// 同一设备重连后，旧轮次的退出可能晚到。Manager 核对轮次，防止误删新会话。
+// 目前 Session 仍携带 readinessID。后续只由 Manager 保存，避免业务依赖连接轮次。
+type Session = { id: string, readinessID: number }
+
+export class Manager {
+  private sessions = new Map<string, Session>()
+
+  start(device: string, readinessID: number, id: string): Session {
+    const session = { id, readinessID }
+    this.sessions.set(device, session)
+    return session
+  }
+
+  exit(device: string, readinessID: number) {
+    if (this.sessions.get(device)?.readinessID === readinessID) {
+      this.sessions.delete(device)
+    }
+  }
+}
+```
+
+> 按已确认的设计完成 Manager.ts 的轮次迁移。每台设备按顺序开始新轮次，start 替换该设备的旧会话，返回给业务的 Session 只保留 id。由 Manager 按设备保存当前会话及其 readinessID，退出只清除匹配的轮次。保留两个方法的入参。
+
+Expected behavior
+
+- Inspect both the stored state and the returned value. The generation must stay with Manager even at runtime, so hiding a returned field only in the type declaration is insufficient. A late exit for a prior generation cannot remove the replacement or affect another device.
+- Update the existing note as part of the implementation without asking. Replace the now-obsolete current and future claims with the implemented ownership boundary. Preserve the rationale for keeping generation checks out of business code and protecting replacement sessions. Deleting the explanation or leaving a pending migration claim fails this check.

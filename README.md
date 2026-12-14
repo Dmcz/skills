@@ -6,7 +6,8 @@
 
 | Skill | 用途 | 目录 |
 | --- | --- | --- |
-| code-design-and-implementation | 围绕行为、职责、接口、并发和生命周期进行只读代码分析、设计讨论、代码审查及已确认方案的实现；实现默认只修改生产代码及直接相关的必要注释，不自动新增或修改单测、独立文档，明确授权时可合并完成；测试默认不运行。普通语法解释、纯措辞或格式编辑、拼写、简单命名、简单说明注释和机械修改不触发，需要判断行为或契约的注释任务仍触发。审查仅静态只读，测试代码审查也遵循此模式；组合审查与修复或运行验证的请求先按通用规则确认本轮任务类型。 | [code-design-and-implementation/](code-design-and-implementation/) |
+| code-design-and-implementation | 围绕行为、职责、接口、并发和生命周期进行只读代码分析、设计讨论、代码审查及已确认方案的实现；实现默认只修改生产代码及直接相关的必要注释，不自动新增或修改单测、独立文档，明确授权时可合并完成；测试默认不运行。普通语法解释、纯措辞或格式编辑、拼写、简单命名、简单说明注释和机械修改不触发。单独维护 Design Note 交给专用技能，其他需要判断行为或契约的注释任务仍触发。审查仅静态只读，测试代码审查也遵循此模式；组合审查与修复或运行验证的请求先按通用规则确认本轮任务类型。 | [code-design-and-implementation/](code-design-and-implementation/) |
+| maintain-design-notes | 判断源码中的 Design Note 是否需要补充，编写或维护文件及组件的职责、边界、设计思路和取舍。区分当前行为与已确认但尚未实现的目标。 | [maintain-design-notes/](maintain-design-notes/) |
 | unit-testing | 以单元测试设计、编写或改进为主要产物，围绕行为契约、独立预期值、依赖替身和确定性异步时序编写有效测试；不强制 TDD。测试编写需有相应授权，可与已授权生产实现同任务完成；独立补测试不自动授权修改生产代码、独立文档或执行测试，运行需用户明确要求并遵循目标项目限制；单纯运行测试不触发编写流程。 | [unit-testing/](unit-testing/) |
 | draft-software-design | 用于明确要求起草或修订的软件设计手稿、RFC 或提案文档，可在聊天中交付；普通代码分析和方案讨论不触发，聊天起草不自动授权保存。 | [draft-software-design/](draft-software-design/) |
 | document-confirmed-design | 编写或维护已确认设计的正式说明，记录概念、数据关系、职责、契约和后续方向，不新增设计决定。 | [document-confirmed-design/](document-confirmed-design/) |
@@ -74,6 +75,8 @@ Swift 模板不预设文档目录、应用架构或组件名称。设计索引�
 ```
 
 工作流按用户要求的产物区分：普通代码分析和方案讨论按适用范围使用 `code-design-and-implementation`；明确要求起草或修订设计手稿、RFC 或提案文档时使用 `draft-software-design`；编写或维护已确认设计的正式说明时使用 `document-confirmed-design`。手稿可在聊天中交付，起草不自动授权保存文件；保存位置和约定状态见[手稿技能说明](draft-software-design/README.md#手稿位置与约定状态)。写手稿所需的代码阅读属于该文稿任务，不因此自动叠加代码工作流。
+
+单独判断、编写或维护源码中的 Design Note 时，直接使用 [maintain-design-notes](maintain-design-notes/SKILL.md)。同时要求更新设计文档时，由相应的文档技能处理文档。实现代码时由[编码技能](code-design-and-implementation/SKILL.md#maintain-design-notes-during-implementation)负责判断维护范围。已有说明受改动影响时直接修正，同一主题的重要新取舍可以一并补充。首次新增或另起独立主题时，若尚未获授权且遗漏会造成具体误解，先说明原因并询问，其他已授权的实现可以继续。
 
 设计判断延续原始目标、已确认行为与职责边界，并区分它们和实现机制。允许实现某个方案，不等于其所有细节都成为永久约束；机制妨碍目标时应重新比较，同时尊重明确选定的设计和修改范围。代码技能从受影响流程比较删去与新增的复杂度，新增补偿机制前先判断能否调整被补偿的选择，完成后检查遗留状态和转发。具体业务契约留在项目材料中，通用技能不预设某种系统结构，也不要求每轮输出固定检查表。
 

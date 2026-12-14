@@ -1,6 +1,6 @@
 ---
 name: code-design-and-implementation
-description: Analyze code, discuss designs, review implementations, or implement changes involving behavior, responsibilities, interfaces, concurrency, or lifecycle. Includes comments requiring judgment about these contracts. Reviews are static and read-only. Skip syntax-only explanations, cosmetic edits, routine renames, simple descriptive comments, and mechanical edits. Standalone unit-test authoring uses unit-testing when available.
+description: Analyze code, discuss designs, review implementations, or implement changes involving behavior, responsibilities, interfaces, concurrency, or lifecycle. Includes local comments requiring contract judgment. Prefer maintain-design-notes for standalone source Design Notes when available. Reviews are static and read-only. Skip syntax-only explanations, cosmetic edits, routine renames, simple descriptive comments, and mechanical edits. Standalone unit-test authoring uses unit-testing when available.
 ---
 
 # Code design and implementation
@@ -35,7 +35,9 @@ Evaluate the resulting flow as a whole: identify complexity removed as well as s
 
 When simplifying data or defining an interface, consider which information is lost and how that affects confirmed uses and relevant proposed uses. Explain the tradeoff without treating an unchosen possibility as a requirement.
 
-Analyze concurrency, state validity, or lifecycle only where they can change the outcome. Establish which state is authoritative, who can change it, and when results remain valid. Use relevant interleavings to distinguish ending a wait from stopping shared work, requesting cancellation from actual completion, and operation completion from result delivery. Derive waiting and cleanup responsibilities from the confirmed contracts; these distinctions do not by themselves require additional mechanisms.
+When an operation's result, ordering, state validity, concurrency, or lifecycle can affect the outcome, establish its purpose, what its result means and who receives it, who owns the relevant state and work, and what its completion guarantees. Establish which state is authoritative, who can change it, and when results remain valid. Determine from confirmed contracts which work, result or error delivery, and cleanup must finish before the operation completes, and which may continue afterward.
+
+Inspect affected callers and relevant interleavings. Distinguish accepting a choice from completing the work it initiates, ending a wait from stopping shared work, requesting cancellation from actual completion, and operation completion from result delivery. Derive state, waiting, and cleanup responsibilities from the required behavior; do not add coordination or stronger completion guarantees merely to make these events coincide.
 
 Explain evidence-based disagreements and identify the changed requirement, new fact, or correction when revising a recommendation. Do not present another arrangement as an improvement without showing how it addresses the original concern.
 
@@ -46,6 +48,14 @@ Before delegation, explain the purpose, stage, scopes, expected outputs, and ben
 Give agents the same relevant goals, confirmed constraints, and source material, with independent and complementary questions. Bound the work to the affected types and flow. When appropriate and available, use different reasoning efforts as an experimental choice, not as a proxy for correctness or role. Assess maintainability and extensibility against current requirements and confirmed directions without inventing future needs.
 
 Reconcile findings against evidence rather than votes. Do not launch additional rounds automatically or use delegation to decide unresolved business choices or expand permissions.
+
+## Maintain Design Notes during implementation
+
+During authorized implementation, check affected source Design Notes against the resulting behavior and confirmed decisions. Keep implementation in this workflow and consult `maintain-design-notes` when available to classify an ambiguous comment or make substantive note changes. Expanding an ordinary comment into a file or component design record counts as creating a first note.
+
+- Within scope, correct misleading passages and integrate important new decisions about a responsibility or design choice the note already explains, without asking again. As implementation catches up with a recorded target, update the status while preserving the rationale and identifying any remaining gaps. Leave sufficient explanations and unrelated text intact.
+- For a first note or a topic outside the existing explanation, honor prior authorization or refusal. If permission is unresolved and omission risks a concrete misunderstanding or reversal of a deliberate tradeoff, explain that risk and ask before adding it. Continue independent implementation while awaiting a reply. Only write the proposed addition once authorized.
+- Skip routine prompts about optional details. Apply the clarification rules above when the underlying design itself is uncertain. Respect explicit limits on edits and do not use note maintenance to expand a review or discussion into implementation.
 
 ## Implement and check the result
 

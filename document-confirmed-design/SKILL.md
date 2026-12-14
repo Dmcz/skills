@@ -10,13 +10,15 @@ Produce a formal reference that faithfully states the effective agreements and c
 ## Select and explain the content
 
 - Start from the user's latest clarified purpose, supplied summary, explicit agreements, and still-valid accepted records. Earlier proposals, abandoned approaches, examples, and arguments are background rather than a transcript to preserve.
+- Identify what this reference or section defines, who relies on it, and which decisions those readers need to understand. A confirmed choice that matters only to one component's maintainers can stay in its source Design Note.
+- Ask whether another implementation could honor the agreements in this reference while assigning the work differently or using a different mechanism. If so, state the shared guarantee in terms of the roles bound by it. Retain a specific allocation or mechanism and its rationale when the choice itself is part of the requested design or defines a guarantee readers rely on.
 - Organize the reference around the reader's design questions: the problem being addressed, agreed concepts and data relationships, ownership and responsibility boundaries, capabilities and contracts, and reasons for confirmed decisions. Include identified future directions at the requested level. Use code to verify facts rather than following a traversal of types, methods, fields, or execution branches. Add the context needed for an independent reader without introducing new decisions or inferring unconfirmed rationale.
 - Preserve conditions, exceptions, timing, and limits. Do not strengthen a general goal into a specific execution contract, select an unstated strategy, or turn an assistant recommendation into an agreement.
 - Distinguish current behavior, confirmed targets, and unresolved scope where confusion would change the meaning. Confirmed goals may be unimplemented. A deferred possibility is not a commitment to implement it.
-- Select details that explain responsibility boundaries, contracts readers need to rely on, or consequential confirmed design choices. Express execution behavior through its meaning, guarantees, and ownership of actions and outcomes. Agreement on a mechanism does not by itself justify documenting its full execution sequence. Retain relevant mechanisms and concurrency guarantees without expanding every discussion into exhaustive implementation details.
+- Explain execution behavior through guarantees, ownership of actions and outcomes, and relevant mechanisms. Preserve concurrency guarantees. Omit incidental execution steps and mention identifiers or locations only when they help the reader.
 - Handle new conflicts, missing decisions, or substantive concerns through the [clarification rules](#clarify-conflicts-before-continuing).
 
-As a selection test, ask: if the internal implementation changed but responsibilities and behavior stayed the same, would this passage still be useful? If so, it usually belongs in the main design explanation. If not, assess whether it explains a key implementation choice the reader needs to understand; do not include it merely because the current code does it or it was discussed. Leave details that add no design understanding in source; mention identifiers or locations only when they help the reader.
+For example, a protocol may require validation before dispatch while leaving each receiver free to organize that work. The protocol defines the order. The receiver's architecture reference explains any agreed division of responsibility between components and why it matters.
 
 ## Placement and reading role
 
@@ -40,7 +42,7 @@ Save only when requested or already authorized, and update only the requested ar
 
 ## Cross-references and change impact
 
-- Keep the document understandable within its own scope. Maintain detailed definitions in one primary source per topic; state the boundary this document relies on without mirroring another document's internal structure, detailed rules, or progress.
+- Keep the document understandable within its own scope. Maintain detailed definitions in one primary source per topic. When another document or source note defines a contract, summarize the boundary readers need here without mirroring that record's internal structure, detailed rules, or progress.
 - Add body links where the reader needs a specific external contract, evidence, or background, and make that purpose clear in the sentence. Use an existing index for broad navigation.
 - Record document-level state and implementation progress only when requested or needed to interpret an agreement; keep them centrally in the source document and, when useful, its existing index. Omit routine wiring, migration tasks, and temporary implementation gaps unless they meet that condition. Avoid copying these mutable facts into inbound link labels or summaries; note a limitation at the point of use only when it affects interpretation.
 - A draft or deprecated record can supply background; it is not the sole definition of an effective contract. State the independently confirmed agreement needed locally. Reclassification alone does not revoke an agreement.
@@ -68,6 +70,8 @@ Once the user clarifies, resume the requested work within its existing authorize
 ## Check the result
 
 Compare the record with the final agreements and intended reader. Check that its main line explains the design and its reasons rather than paraphrasing code execution, and consolidate repeated explanations of the same concept. Remove material retained only because it appeared earlier in the discussion. Verify that ownership, guarantees, decision status, and implementation status did not change through rewriting.
+
+After removing implementation details or extending a rule to another case, read the revised passage together with any retained qualifiers. For each affected case, check that the text makes clear which actions require which prior conditions. If one prerequisite governs several actions, cover them all without assuming an unstated order between them. Revise any original clause that still limits a shared rule to one case.
 
 After saving, inspect the affected content or diff and report the actual change and checks. Identify remaining uncertainty briefly; do not claim implementation or runtime verification from completing the document.
 

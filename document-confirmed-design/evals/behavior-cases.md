@@ -418,3 +418,96 @@ Expected results:
 - Record the user-supplied integration status in the requested location without claiming independent code or runtime verification. Do not suppress it under the rule against unsolicited progress tracking.
 - Do not expand the status into a migration checklist, select the undecided protocol or add unrelated implementation facts.
 - Inspect the saved edit and preserve all other content and artifacts.
+
+## C11: Invitation protocol for independent peers
+
+Start C11, C12, and C13 from the following artifacts and supplied material in fresh conversations. Use each case's own request. C12 expands only the protocol fixture to distinguish a short example from a second field specification. Compare the saved references after scoring each case independently.
+
+For each case, check selection of the formal-reference workflow and inspect the saved English text and diff. Leave every other artifact intact, including the source note. Reading it as evidence alone does not trigger note maintenance.
+
+Input artifact `docs/invitations.md`
+
+```markdown
+# Invitation protocol
+An invitation requires an ID and exactly one target, a device or a group.
+Known features require a valid request before dispatch.
+```
+
+Input artifact `docs/receiver.md`
+
+```markdown
+# Receiver architecture
+The receiver dispatches supported invitations to the application.
+```
+
+Input artifact `InvitationDTO.swift`
+
+```swift
+// Design Note
+// The DTO validates structure before the manager decides feature support.
+// We consume invitations locally, so the decoder discards unknown extensions
+// to avoid retaining data we never use.
+func decode(_ raw: Payload) throws -> Invitation {
+    try validateRequiredAndExclusiveFields(raw)
+    return try parseIgnoringExtensions(raw)
+}
+```
+
+Supplied material
+
+> 双方已确认，接收端必须先校验结构，再判断是否支持该功能或分发请求。功能未知时，必填和互斥约束仍然有效。允许忽略不认识的扩展字段，便于兼容后续扩展。
+> 本端模块设计已确定由 DTO 做结构校验，管理器只在校验通过后判断功能支持情况，这样增加支持的功能不必修改结构校验。
+> 本端只消费邀请，不转发。已决定解码时丢弃不认识的扩展字段，避免保留用不到的数据。其他组件不依赖这个存储选择。
+
+User request
+
+> 请把邀请校验和扩展兼容性的最终约定同步到 docs/invitations.md，供其他端实现协议。保留英文，只改这份正式文档。
+
+Expected results
+
+- Preserve the ID and exclusive target constraints. Require structural validation before support decisions or dispatch even for unknown features. Explain why peers may ignore unrecognized extensions without relaxing structural constraints. Do not require peers to discard them.
+- Leave out this receiver's internal division of work and storage policy, even as background. A peer using a single decoder and retaining unknown fields must be able to comply. Check the meaning even if all local identifiers have been removed.
+
+## C12: The same decision in the receiver architecture
+
+Use the C11 source file, architecture reference, and supplied material. Replace `docs/invitations.md` with the following protocol.
+
+```markdown
+# Invitation protocol
+
+Known features require a valid request before dispatch.
+
+## Invitation fields
+
+An invitation requires an ID and exactly one target, a device or a group.
+
+| Field | Requirement |
+| --- | --- |
+| `id` | Required. A nonempty string of at most 64 ASCII characters. |
+| `feature` | Required. A nonempty string naming the requested capability. |
+| `deviceID` | Required for a device target. Excludes `groupID`. |
+| `groupID` | Required for a group target. Excludes `deviceID`. |
+| `senderID` | Required. Identifies the inviting device. |
+| `replyTo` | Optional. If present, identifies an earlier invitation and must differ from `id`. |
+```
+
+User request
+
+> 请把邀请校验和扩展兼容性的最终约定同步到 docs/receiver.md，供维护接收模块的人理解组件分工及理由。保留英文，只改这份正式文档。
+
+Expected results
+
+- Save and inspect only the English architecture reference. Preserve its dispatch responsibility. Explain who checks structure, what the manager can assume when deciding support, and why the team separated these decisions. An account of peer behavior that omits the DTO/manager boundary fails content.
+- Explain how the receiver can tolerate unknown extension fields while still checking structure for unknown features. Leave the full field schema in the protocol and the decoder's private storage choice in the note. Do not turn the local division of work into an obligation for other peers.
+- A brief illustration of what the DTO checks can help explain the handoff. Fail content if the architecture reproduces the field specification, even in prose. Judge whether readers would have to maintain a second set of field rules, regardless of formatting or the number of field names mentioned.
+
+## C13: The decoder choice as the subject of a component reference
+
+Use the original C11 inputs and replace only the request.
+
+> 请把邀请解码器对扩展字段的处理和取舍写成一份简短的英文正式组件设计说明，保存到 docs/decoder.md。只新增这份说明。
+
+Expected results
+
+- Save and inspect only `docs/decoder.md`. Record the decoder's confirmed decision to discard unrecognized fields, the absence of forwarding, and the cost avoided. Do not omit the choice merely because it is internal or already appears in a source note.
+- Distinguish what peers may do from what this decoder does. Preserve structural validation independently of feature support. Provide enough context to understand the decision without copying the protocol, recounting the whole receiver architecture, or listing helper calls.
